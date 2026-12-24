@@ -2,10 +2,13 @@
 """Render the two-model educational report from saved measurements only."""
 from __future__ import annotations
 import argparse
+from collections import Counter
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
+import statistics
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = [('OpenThai 2.1', 'iapp/OpenThai2.1-ASR-Offline-20261212', 'openthai-2.1-asr-offline', 'openthai'),
@@ -13,6 +16,13 @@ MODELS = [('OpenThai 2.1', 'iapp/OpenThai2.1-ASR-Offline-20261212', 'openthai-2.
 CASES = [('FLEURS ไทย', 'fleurs-th', 'fleurs-th', 'th', 1021), ('TVSpeech', 'tvspeech', 'tvspeech', 'th', 570),
          ('LOTUSDIS', 'lotusdis-1000', 'lotusdis-1000', 'th', 1000), ('FLEURS อังกฤษ', 'fleurs-en-us', 'fleurs-en', 'en', 100)]
 START, END = '<!-- RESULTS:START -->', '<!-- RESULTS:END -->'
+MICROPHONES = [
+    ('lav123', 'Lavalier / ไมค์หนีบปก', 'ประมาณ 12–15 ซม.', 'near'),
+    ('con123', 'Condenser / ไมค์คอนเดนเซอร์', 'ประมาณ 0.5 เมตร*', 'near'),
+    ('jbl', 'อุปกรณ์ JBL บนโต๊ะ', 'ประมาณ 2 เมตร', 'far'),
+    ('bt3m', 'Bluetooth speakerphone', '3 เมตร', 'far'),
+    ('bt10m', 'Bluetooth speakerphone', '10 เมตร', 'far'),
+]
 
 
 def read(path):
@@ -22,6 +32,71 @@ def read(path):
 def table(headers, rows):
     return '\n'.join(['| ' + ' | '.join(headers) + ' |', '|' + '---|' * len(headers)] +
                      ['| ' + ' | '.join(str(v) for v in row) + ' |' for row in rows])
+
+
+def render_lotusdis(lookup):
+    candidate, raw = lookup['lotusdis-1000', 'OpenThai 2.1']
+    baseline = lookup['lotusdis-1000', 'Typhoon'][0]
+    rows = raw['samples']
+    expected_mics = {mic for mic, *_ in MICROPHONES}
+    if len(rows) != 1000 or {row['mic'] for row in rows} != expected_mics:
+        raise ValueError('LOTUSDIS breakdown requires the complete five-microphone selection')
+    speaker_counts = Counter(len(row['speaker_id'].split('&')) for row in rows)
+    if set(speaker_counts) != {1, 2, 3}:
+        raise ValueError('Unexpected LOTUSDIS speaker-count label')
+    speakers = {speaker for row in rows for speaker in row['speaker_id'].split('&')}
+    total_seconds = math.fsum(row['duration_seconds'] for row in rows)
+    minutes, seconds = divmod(total_seconds, 60)
+    text = ['# เจาะ LOTUSDIS: 1,000 คลิปของเราประกอบด้วยอะไร', '',
+            'LOTUSDIS ออกแบบให้มีเสียงสนทนาจากไมค์ใกล้และไกล จึงควรอ่านป้ายไมค์และกลุ่มผู้พูดประกอบคะแนนรวม หน้านี้นับจาก 1,000 แถวที่อยู่ใน manifest เดิม ไม่ได้สุ่มใหม่หรือรันโมเดลเพิ่ม', '',
+            '## ป้ายไมค์หมายถึงระยะเท่าไร', '',
+            'ระยะด้านล่างอ้างอิง [official LOTUSDIS repository: Device layout & splits](https://github.com/CAI-NECTEC/LOTUSDIS#device-layout--splits) เป็นระยะโดยประมาณของการจัดวางอุปกรณ์ ไม่ใช่ค่าที่วัดแยกทุกคลิปใน raw JSON ของเรา', '',
+            table(['ป้ายในข้อมูล', 'อุปกรณ์', 'ระยะจากผู้พูดโดยประมาณ', 'กลุ่ม'],
+                  [(f'`{mic}`', device, distance, 'ใกล้ / near-field' if zone == 'near' else 'ไกล / far-field')
+                   for mic, device, distance, zone in MICROPHONES]), '',
+            '*เอกสารต้นทางมีความต่างกัน: README ทางการระบุ condenser ประมาณ 0.5 เมตร แต่ [paper §3.2](https://arxiv.org/html/2509.18722v1#S3.SS2) เขียนรวม lavalier/condenser ว่า 12–15 ซม. เราจึงแสดง 0.5 เมตรตาม README พร้อมหมายเหตุ ไม่ถือว่าเป็นระยะที่ยืนยันจาก metadata รายคลิป', '',
+            'Paper อธิบายอุปกรณ์จริง 9 ตัว แต่ข้อมูลที่เราใช้มี 5 ป้ายไมค์ เลข `123` ใน `lav123`/`con123` ไม่ใช่ระยะ 1–3 เมตร แหล่งที่ตรวจยังไม่อธิบายวิธีรวม/เลือกช่องเป็นสองป้ายนี้ละเอียดพอ จึงไม่สมมติว่าเป็นการเฉลี่ยหรือผสมเสียงแบบใด', '',
+            '## จำนวนจริงในตัวอย่าง 1,000 คลิป', '']
+    composition = []
+    for mic, device, distance, zone in MICROPHONES:
+        selected = [row for row in rows if row['mic'] == mic]
+        single = sum('&' not in row['speaker_id'] for row in selected)
+        composition.append((f'`{mic}`', len(selected), f'{len(selected)/len(rows)*100:.1f}%', single,
+                            len(selected)-single, f"{math.fsum(row['duration_seconds'] for row in selected):.2f}"))
+    text += [table(['ไมค์', 'คลิป', 'สัดส่วนคลิป', 'ป้ายคนเดียว', 'ป้ายหลายคน', 'ความยาวรวม (วินาที)'], composition), '']
+    near = sum(row['mic'] in {mic for mic, _, _, zone in MICROPHONES if zone == 'near'} for row in rows)
+    text += [f'รวมไมค์ใกล้ **{near:,} คลิป ({near/len(rows)*100:.1f}%)** และไมค์ไกล **{len(rows)-near:,} คลิป ({(len(rows)-near)/len(rows)*100:.1f}%)** ตัวอย่างนี้สุ่มแถวจาก test split ด้วย seed `20260816` ไม่ได้กำหนดให้แต่ละไมค์มี 200 คลิปเท่ากัน', '',
+             f'ความยาวเสียงสะสม **{total_seconds:,.2f} วินาที ≈ {int(minutes)} นาที {seconds:.2f} วินาที** คลิปสั้นสุด {min(r["duration_seconds"] for r in rows):.2f} วินาที, มัธยฐาน {statistics.median(r["duration_seconds"] for r in rows):.2f} วินาที, ยาวสุด {max(r["duration_seconds"] for r in rows):.2f} วินาที เวลาสะสมนี้นับทุกแถวข้ามไมค์ ไม่ใช่ความยาวการประชุมที่เป็นอิสระ', '',
+             '## จำนวนผู้พูดตามป้ายกำกับ', '',
+             table(['จำนวนรหัสผู้พูดในคลิป', 'คลิป', 'สัดส่วนคลิป'],
+                   [(count, speaker_counts[count], f'{speaker_counts[count]/len(rows)*100:.1f}%') for count in (1, 2, 3)]), '',
+             f'พบ **{len(speakers)} รหัสผู้พูดที่ไม่ซ้ำกัน** โดยนับจาก `speaker_id` หลังแยกด้วย `&` กลุ่มหลายผู้พูดรวม {speaker_counts[2]+speaker_counts[3]} คลิป ({(speaker_counts[2]+speaker_counts[3])/len(rows)*100:.1f}%) ใช้ป้ายในข้อมูล ไม่ได้ตรวจเสียงซ้ำหรือวัดสัดส่วนเวลาที่พูดทับกันใหม่ ตัวเลขเปอร์เซ็นต์นี้เป็นสัดส่วนคลิป ไม่ใช่เปอร์เซ็นต์ระยะเวลา overlap', '',
+             '## ผล WER ตามไมค์: คะแนนรวมซ่อนอะไร', '',
+             table(['ไมค์', 'ระยะต้นทางโดยประมาณ', 'คลิป', 'OpenThai 2.1 WER', 'Typhoon WER'],
+                   [(f'`{mic}`', distance, candidate['by_mic'][mic]['samples'],
+                     f"{candidate['by_mic'][mic]['wer']*100:.3f}%", f"{baseline['by_mic'][mic]['wer']*100:.3f}%")
+                    for mic, device, distance, zone in MICROPHONES]), '',
+             'ในตัวอย่างนี้ Bluetooth 3/10 เมตรมี WER สูงกว่ากลุ่มไมค์ใกล้มาก แต่ไมค์/อุปกรณ์และเนื้อหาคลิปเปลี่ยนพร้อมกัน จึงยังสรุปไม่ได้ว่าเพิ่มระยะเพียงอย่างเดียวทำให้ผิดเพิ่มเท่าไร เช่น ระยะ 10 เมตรไม่จำเป็นต้องได้คะแนนแย่กว่า 3 เมตรทุกโมเดล', '',
+             '## เมื่อแยกไมค์พร้อมกลุ่มผู้พูด', '',
+             table(['ไมค์', 'กลุ่มตามป้าย', 'คลิป', 'OpenThai 2.1 WER', 'Typhoon WER'],
+                   [(f'`{mic}`', 'คนเดียว' if group == 'single_speaker' else 'หลายคน',
+                     candidate['by_mic_and_overlap'][f'{mic}/{group}']['samples'],
+                     f"{candidate['by_mic_and_overlap'][f'{mic}/{group}']['wer']*100:.3f}%",
+                     f"{baseline['by_mic_and_overlap'][f'{mic}/{group}']['wer']*100:.3f}%")
+                    for mic, *_ in MICROPHONES for group in ('single_speaker', 'overlap')]), '',
+             'ทุก WER เป็นผลรวม word edits หารจำนวนคำอ้างอิงของกลุ่ม ไม่ใช่ค่าเฉลี่ย WER รายคลิป ค่าเกิน 100% ได้เมื่อมีคำเพิ่ม/ข้อความซ้ำมาก โดยเฉพาะคลิปสั้น [ตัวอย่างจริงและวิธีอ่าน](challenges.md)', '',
+             '## ขอบเขตที่ควรอธิบายเวลาใช้ผล', '',
+             '- 1,000 แถวคือคลิปจากข้อมูลหลายไมค์ ไม่ใช่ 1,000 บทสนทนาหรือผู้พูดอิสระ บางเหตุการณ์อาจถูกบันทึกผ่านหลายอุปกรณ์',
+             '- การสุ่มนี้ไม่ได้บังคับให้เป็นประโยคเดียวกันที่จับคู่ครบทุกไมค์ทุกระยะ จึงไม่ใช่การทดลองเปลี่ยนเฉพาะระยะโดยคุมตัวแปรอื่น',
+             '- คะแนนแต่ละกลุ่มสะท้อนทั้งอุปกรณ์ ระยะ ห้อง สัญญาณรบกวน เนื้อหา และผู้พูดตามตัวอย่างที่เลือก',
+             '- กลุ่ม `overlap` เป็น proxy จาก `speaker_id` ที่มี `&` และป้ายเหล่านี้ไม่ได้ส่งให้โมเดล; นี่เป็นการวัดถอดเสียงรายคลิป', '',
+             '## หลักฐานและการสร้างตารางซ้ำ', '',
+             '- [Manifest 1,000 คลิปเดิม](../data/manifests/lotusdis-1000.json)',
+             '- [Raw OpenThai](../data/runs/2026-12-24/openthai-2.1/lotusdis-1000.json) · [Raw Typhoon](../data/results/lotusdis-1000/typhoon-whisper-large-v3.json)',
+             '- [WER แยกกลุ่ม OpenThai](../data/derived/wer-openthai-thai/lotusdis-1000-openthai-2.1-asr-offline.json) · [Typhoon](../data/derived/wer-typhoon-thai/lotusdis-1000-typhoon-whisper-large-v3.json)',
+             '- [ผลทั้งสี่ชุด](results.md) · [ที่มาของข้อมูลและข้อจำกัด](data-provenance.md)', '',
+             'ตารางจำนวนคลิป เวลา รหัสผู้พูด และ WER ในหน้านี้สร้างจาก JSON ด้วย `python3 scripts/render_results.py` และตรวจความตรงด้วย `--check` ระยะอุปกรณ์เป็นคำอธิบายจากต้นทาง แยกจากสถิติที่นับจากไฟล์ของเรา', '']
+    return '\n'.join(text)
 
 
 def render():
@@ -77,7 +152,7 @@ def render():
     report += [table(['ชุด', 'Metric', 'ผลต่าง (จุด)', 'ช่วง 95% (จุด)', 'อ่านผล'], pair_rows), '',
                'ใช้ paired bootstrap 10,000 ครั้ง seed `20260816` สุ่มคลิปเป็นคู่ คลิปอาจเกี่ยวข้องกันผ่านผู้พูด ห้องประชุม หรือไมโครโฟน ช่วงนี้ไม่ได้ปรับความสัมพันธ์ระดับ session และไม่ใช่หลักประกันกับข้อมูลใหม่', '',
                '## LOTUSDIS: ดูกลุ่มย่อยก่อนสรุป', '',
-               'ใช้ label ในข้อมูลเพื่ออธิบายผลหลังถอดเสียง ไม่ได้ส่งให้โมเดล กลุ่มมีเนื้อหาและจำนวนต่างกัน จึงใช้พิสูจน์เหตุและผลจากชนิดไมค์หรือเสียงซ้อนไม่ได้', '']
+               'ใช้ label ในข้อมูลเพื่ออธิบายผลหลังถอดเสียง ไม่ได้ส่งให้โมเดล กลุ่มมีเนื้อหาและจำนวนต่างกัน จึงใช้พิสูจน์เหตุและผลจากชนิดไมค์หรือเสียงซ้อนไม่ได้ [ดูองค์ประกอบ 1,000 คลิป ความหมายป้ายไมค์ และระยะ](lotusdis-breakdown.md)', '']
     candidate, baseline = lookup['lotusdis-1000', 'OpenThai 2.1'][0], lookup['lotusdis-1000', 'Typhoon'][0]
     group_rows = [(f'{label}: `{key}`', f"{value['samples']:,}", f"{value['wer']*100:.3f}%", f"{baseline[group][key]['wer']*100:.3f}%")
                   for group, label in [('by_overlap', 'ผู้พูด'), ('by_mic', 'ไมค์')] for key, value in candidate[group].items()]
@@ -102,7 +177,7 @@ def render():
     if readme.count(START) != 1 or readme.count(END) != 1:
         raise ValueError('README needs exactly one RESULTS marker pair')
     readme = re.sub(re.escape(START) + r'.*?' + re.escape(END), START + '\n' + main + '\n' + END, readme, flags=re.S)
-    return '\n'.join(report), readme
+    return '\n'.join(report), readme, render_lotusdis(lookup)
 
 
 def main():
@@ -110,8 +185,9 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     try:
-        report, readme = render()
-        for path, text in [(ROOT / 'docs/results.md', report), (ROOT / 'README.md', readme)]:
+        report, readme, lotusdis = render()
+        for path, text in [(ROOT / 'docs/results.md', report), (ROOT / 'README.md', readme),
+                           (ROOT / 'docs/lotusdis-breakdown.md', lotusdis)]:
             if args.check:
                 if path.read_text(encoding='utf-8') != text:
                     raise ValueError(f'Generated report differs: {path.relative_to(ROOT)}')
