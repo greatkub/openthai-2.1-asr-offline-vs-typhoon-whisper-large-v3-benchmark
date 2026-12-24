@@ -16,6 +16,7 @@ MODELS = [('OpenThai 2.1', 'iapp/OpenThai2.1-ASR-Offline-20261212', 'openthai-2.
 CASES = [('FLEURS ไทย', 'fleurs-th', 'fleurs-th', 'th', 1021), ('TVSpeech', 'tvspeech', 'tvspeech', 'th', 570),
          ('LOTUSDIS', 'lotusdis-1000', 'lotusdis-1000', 'th', 1000), ('FLEURS อังกฤษ', 'fleurs-en-us', 'fleurs-en', 'en', 100)]
 START, END = '<!-- RESULTS:START -->', '<!-- RESULTS:END -->'
+SPEED_START, SPEED_END = '<!-- SPEED:START -->', '<!-- SPEED:END -->'
 MICROPHONES = [
     ('lav123', 'Lavalier / ไมค์หนีบปก', 'ประมาณ 12–15 ซม.', 'near'),
     ('con123', 'Condenser / ไมค์คอนเดนเซอร์', 'ประมาณ 0.5 เมตร*', 'near'),
@@ -127,6 +128,9 @@ def render():
                  [(label, f'{count:,}', *[f"{lookup[key, name][0]['summary']['wer']*100:.3f}%" for name, *_ in MODELS])
                   for label, key, slug, lang, count in CASES])
     main += '\n\n**3 แหล่งข้อมูล · 4 ชุดทดสอบ · 2 ภาษา · 2,691 คลิปที่เลือก · 8 ผลการรัน · 5,382 คำทำนาย** โดยใช้คลิปชุดเดียวกันทั้งสองโมเดล'
+    speed = table(['ชุดทดสอบ', 'OpenThai 2.1 · เท่า realtime ↑', 'Typhoon · เท่า realtime ↑'],
+                  [(label, *[f"{lookup[key, name][1]['summary']['audio_seconds_per_wall_second']:.2f}×"
+                             for name, *_ in MODELS]) for label, key, slug, lang, count in CASES])
     report = ['# ผล benchmark OpenThai 2.1 เทียบ Typhoon Whisper large-v3', '', main, '',
               'คำนวณจาก reference และคำทำนายที่เก็บไว้ด้วย metric เดียวกัน คะแนนต่ำกว่าหมายถึงข้อผิดพลาดน้อยกว่าในชุดนั้น ไม่ใช่เปอร์เซ็นต์ประโยคที่ถูกทั้งหมด', '',
               '## WER และ normalized CER', '',
@@ -165,10 +169,20 @@ def render():
     counts = {name: sum(any('\u0e01' <= c <= '\u0e2e' for c in row['hypothesis']) for row in lookup['fleurs-en-us', name][1]['samples']) for name, *_ in MODELS}
     report += [f"ในอังกฤษ 100 คลิป พบตัวอักษรไทยในคำทำนาย Typhoon **{counts['Typhoon']}/100** และ OpenThai **{counts['OpenThai 2.1']}/100** ทั้งที่ส่ง `language=en` และ reference ไม่มีตัวอักษรไทย เป็นข้อสังเกตของ checkpoint/backend ที่บันทึกไว้ ไม่ใช่ข้อสรุปสำหรับทุก runtime", '',
                'อังกฤษชุดนี้เป็นเสียงอ่านเพียง 100 คลิป ยังไม่ครอบคลุมประชุม สำเนียงทุกกลุ่ม หรือการสลับไทย–อังกฤษ', '', '## เวลาที่สังเกตได้', '',
-               table(['ชุด / โมเดล', 'Median (วินาที)', 'p95 (วินาที)', 'RTF ↓'],
-                     [(f'{label} / {name}', f"{raw['summary']['latency_p50_seconds']:.3f}", f"{raw['summary']['latency_p95_seconds']:.3f}", f"{raw['summary']['real_time_factor']:.4f}")
+               'เก็บเวลารายคลิปครบทั้ง 8 ผลการรัน รวม 5,382 คำทำนาย ค่า median/p95 ด้านล่างเป็นเวลาของ HTTP request หนึ่งคลิปหลัง warm-up ไม่ใช่ latency ของการแสดงคำแรกหรือการสตรีมเสียง', '',
+               table(['ชุด / โมเดล', 'Median ต่อคลิป (วินาที)', 'p95 ต่อคลิป (วินาที)'],
+                     [(f'{label} / {name}', f"{raw['summary']['latency_p50_seconds']:.3f}", f"{raw['summary']['latency_p95_seconds']:.3f}")
                       for label, key, name, w, raw in records]), '',
+               '### เวลาและความเร็วจากผลรวมทั้งชุด', '',
+               '`RTF = ผลรวมเวลาคำขอ / ผลรวมความยาวเสียง` ส่วนเท่า realtime เป็นส่วนกลับ เช่น RTF 0.1 คือถอดเสียงได้ 10× realtime ตามเวลาคำขอที่บันทึกไว้', '',
+               table(['ชุด / โมเดล', 'เสียงรวม (นาที)', 'เวลา API รวม (วินาที)', 'RTF ↓', 'เท่า realtime ↑'],
+                     [(f'{label} / {name}', f"{raw['summary']['total_audio_seconds']/60:.2f}",
+                       f"{raw['summary']['total_request_seconds']:.2f}", f"{raw['summary']['real_time_factor']:.4f}",
+                       f"{raw['summary']['audio_seconds_per_wall_second']:.2f}×")
+                      for label, key, name, w, raw in records]), '',
+               'เวลา API รวมเป็นผลรวมเวลาคำขอ ไม่รวม warm-up, ดาวน์โหลดเสียง, โหลดโมเดล, scoring หรือเวลาทั้งหมดของงาน ชื่อ field `audio_seconds_per_wall_second` ใช้ตัวหารนี้ จึงไม่ใช่อัตราจาก stopwatch ตลอดทั้ง suite', '',
                'เป็นคำขอเรียงทีละคลิปหลัง warm-up ผลเก่ากับผลใหม่รันต่างเวลาและมีโหลดร่วมบนเครื่อง จึงไม่ใช่การคุมตัวแปรเพื่อพิสูจน์ความเร็ว หรือการวัด concurrent users / streaming / SLA', '',
+               'Raw JSON และ timing เผยแพร่ใน repo ส่วน client/server stdout logs บางส่วนเก็บอยู่ในเครื่องต้นทาง ไม่ได้รวมใน repo นี้ และยังไม่มี continuous GPU utilization / VRAM / power monitoring ครบทั้งชุด [ดูชนิดหลักฐาน สูตร และขอบเขตของ log](speed-and-logs.md)', '',
                '## หลักฐานรายคลิป', '', 'คัดจากการรันที่มีอยู่แล้ว ไม่ได้รัน inference ใหม่ตอนสร้าง repo นี้ [ที่มาและข้อจำกัด](data-provenance.md) · [วิธีตรวจสอบ](reproduce.md)', '']
     report += [f"- [{label} / {name}](../{w['source_path']}) — SHA-256 `{w['source_sha256']}`" for label, key, name, w, raw in records]
     report += ['', '- [ดัชนีเปรียบเทียบ CER/WER](../data/derived/comparisons/summary.json)',
@@ -176,7 +190,10 @@ def render():
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
     if readme.count(START) != 1 or readme.count(END) != 1:
         raise ValueError('README needs exactly one RESULTS marker pair')
+    if readme.count(SPEED_START) != 1 or readme.count(SPEED_END) != 1:
+        raise ValueError('README needs exactly one SPEED marker pair')
     readme = re.sub(re.escape(START) + r'.*?' + re.escape(END), START + '\n' + main + '\n' + END, readme, flags=re.S)
+    readme = re.sub(re.escape(SPEED_START) + r'.*?' + re.escape(SPEED_END), SPEED_START + '\n' + speed + '\n' + SPEED_END, readme, flags=re.S)
     return '\n'.join(report), readme, render_lotusdis(lookup)
 
 

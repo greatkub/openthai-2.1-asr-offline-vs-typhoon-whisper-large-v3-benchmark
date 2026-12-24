@@ -39,6 +39,14 @@ OpenThai server ใช้ `--generation-config auto` แต่ vLLM build นี
 
 WER ใช้ Python 3.12 / Unicode 15.0.0; inference client รุ่นที่ใช้บันทึกไว้แยกต่างหาก CER/WER scorer ต้นฉบับไม่ได้เปลี่ยนเพื่อ repo ใหม่นี้ เวลาแต่ละรุ่นมาจากการรันคนละช่วงบน shared host จึงเป็นเวลาเชิงสังเกต
 
+## หลักฐานความเร็วและ log
+
+Raw JSON ทั้ง 8 ผลการรันเผยแพร่เวลา `latency_seconds` และ `duration_seconds` รายคลิปครบ 5,382 คำทำนาย พร้อม summary median/p95, เวลาคำขอรวม, RTF และเท่า realtime ตารางความเร็วสร้างจากค่าเหล่านี้โดยคงผลต้นฉบับไว้ [ผลเวลา](results.md)
+
+Client stdout logs ของ OpenThai ทั้งสี่ชุด และ logs ของ Typhoon บางชุดยังอยู่ใน workspace ต้นทางนอก repo สาธารณะ Server log อังกฤษของ Typhoon เป็นบริบท parent run 647 คลิป ส่วนผลที่เผยแพร่มี 100 คลิปตาม provenance เดิม OpenThai มี metrics snapshots ก่อน/หลัง pilot คลิปยาว แต่ไม่ได้เป็น continuous monitoring ของทั้ง benchmark
+
+ยังไม่พบ GPU utilization / VRAM / power logs แบบต่อเนื่องครบทั้งชุด Server token throughput และ GPU KV-cache usage ที่มีบางช่วงใช้แทน audio throughput หรือ GPU utilization ไม่ได้ [รายการหลักฐานที่มีและข้อจำกัด](speed-and-logs.md)
+
 ## การแจกจ่าย
 
 มีเฉพาะข้อความอ้างอิง คำทำนาย metric metadata และโค้ด ไม่มีไฟล์เสียงหรือ weights Dataset ยังคง license ต้นทาง [Third-party notices](../THIRD_PARTY_NOTICES.md) · [ตรวจ hash ทุกไฟล์ข้อมูล](../data/ARTIFACTS.sha256)
