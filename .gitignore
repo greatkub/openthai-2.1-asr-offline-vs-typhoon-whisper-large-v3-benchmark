@@ -1,0 +1,16 @@
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+.cache/
+.env
+.env.*
+!.env.example
+outputs/
+*.wav
+*.mp3
+*.flac
+*.safetensors
+*.bin
+*.pt
+*.gguf

@@ -1,0 +1,105 @@
+{
+  "source_repository": "https://github.com/greatkub/typhoon-whisper-large-v3-benchmark",
+  "source_commit": "c8407b63d0b26cba7195f09d5062061280d58cec",
+  "curation": "Two-model publication of existing results; no new inference and no changed predictions, CER or WER. All listed copied data files are byte-identical to this source commit. The comparison index is filtered to Typhoon baseline only.",
+  "copied_files": [
+    {
+      "path": "data/manifests/fleurs-th.json",
+      "sha256": "ec4fa886cb3bb81685af75e4ccca3e521dd2e66f2e3bc66798d5a436975122ce"
+    },
+    {
+      "path": "data/manifests/tvspeech.json",
+      "sha256": "eb4650c3eaa04232e8027aa6dde558a972492a1cc15509046e7500732a3e453a"
+    },
+    {
+      "path": "data/manifests/lotusdis-1000.json",
+      "sha256": "f44782ab06ec13105380d68f9c01afc58ecbbd66ef43f6fa279520009532ab2c"
+    },
+    {
+      "path": "data/manifests/fleurs-en-us.json",
+      "sha256": "c62ae868c6c3d4fb6d72b6ee482fd225dab22c5f4fdc4f25b4027a92655a6348"
+    },
+    {
+      "path": "data/results/fleurs-th/typhoon-whisper-large-v3.json",
+      "sha256": "1d7c46a7400638d5c40dc46e05a3b085293f61e708cdb7cf1c542cc402348858"
+    },
+    {
+      "path": "data/results/tvspeech/typhoon-whisper-large-v3.json",
+      "sha256": "ec2f636629640c8a9a9ad6e076e2817ad31a181ce22e1da3f83fcd0f3513c3ed"
+    },
+    {
+      "path": "data/results/lotusdis-1000/typhoon-whisper-large-v3.json",
+      "sha256": "e676036333f2f84117d52ebf77faf05be060c8a858d79c98b0859624ce022ab7"
+    },
+    {
+      "path": "data/runs/2026-12-24/fleurs-en-us/typhoon-whisper-large-v3.json",
+      "sha256": "41fa49b0c6ebe73cc86c7b6bb2f0802f4147660eb08ee10bc6a7e889a44dcadf"
+    },
+    {
+      "path": "data/runs/2026-12-24/openthai-2.1/fleurs-en-us.json",
+      "sha256": "eafb6be6eecd097e6b4fe11aa15bc9a137f5281538cd3541e951ce90413d7e90"
+    },
+    {
+      "path": "data/runs/2026-12-24/openthai-2.1/environment.json",
+      "sha256": "92579007655a317b3c085ef4b0f951ae7afabfab97108231487b9ceeac00e35f"
+    },
+    {
+      "path": "data/runs/2026-12-24/openthai-2.1/lotusdis-1000.json",
+      "sha256": "70fef6b4d5f125702df4c7edea195af2ff0f1598286b6df2cb785594e5cd9adc"
+    },
+    {
+      "path": "data/runs/2026-12-24/openthai-2.1/diagnostics.json",
+      "sha256": "9e901fffb4404665e24aef6a766bbc5ba702dcff49eb506620fce4a8d2ee7a1f"
+    },
+    {
+      "path": "data/runs/2026-12-24/openthai-2.1/fleurs-th.json",
+      "sha256": "f399b21d77c4c203c514b65a4e92f6ea292ddbaa5f9e25fb300e276dbddd8198"
+    },
+    {
+      "path": "data/runs/2026-12-24/openthai-2.1/tvspeech.json",
+      "sha256": "494173b7aebadd7b3d9843f27270fd8c5563d3cb903371e1a632931ff46909f1"
+    },
+    {
+      "path": "data/runs/2026-12-24/openthai-2.1/execution-status.json",
+      "sha256": "a98288ea8abde1c0d11ec65e01a0c5299e935f31753e6c96c29488cfe55ddf93"
+    },
+    {
+      "path": "data/runs/2026-12-24/openthai-2.1/client-requirements.lock.txt",
+      "sha256": "087e2125cb97f279da518f8b69c8d7644270afd8b30472bf417212f892db5050"
+    },
+    {
+      "path": "data/derived/wer-openthai-thai/lotusdis-1000-openthai-2.1-asr-offline.json",
+      "sha256": "7bbba48ea58af6a4a747c6c0c018e131d75f78943a9f2d9d2f71f592c94a521f"
+    },
+    {
+      "path": "data/derived/wer-openthai-thai/summary.json",
+      "sha256": "bad52573a35daa3604db194ad83b999e7784d4e2bdeab007e8f26c3af0cda634"
+    },
+    {
+      "path": "data/derived/wer-openthai-thai/tvspeech-openthai-2.1-asr-offline.json",
+      "sha256": "fe2e6af131bf0fe4c2b854ec6a2bb4bf2a581deba707995f9312a40e66122957"
+    },
+    {
+      "path": "data/derived/wer-openthai-thai/fleurs-th-openthai-2.1-asr-offline.json",
+      "sha256": "89dd25ca68ec060592d0ed65dd9e163bc34ac3f47dec5841c92a1e8587bda26a"
+    },
+    {
+      "path": "data/derived/wer-openthai-english/summary.json",
+      "sha256": "3cf541054b0d6eb069d2c7964c6125ca8d01c3664e8cc0364732f0e85a748f48"
+    },
+    {
+      "path": "data/derived/wer-openthai-english/fleurs-en-openthai-2.1-asr-offline.json",
+      "sha256": "a394bbf40ed65f0e0dc25528449270c764b1e97957b8979d2334b2fdfaf1e132"
+    },
+    {
+      "path": "data/provenance/english-original/environment.json",
+      "original_path": "data/runs/2026-12-24/fleurs-en-us/environment.json",
+      "sha256": "0737e11dfc9af37350e690c2d1bd439e62a4ced2038970e52d853ffd242f3115"
+    },
+    {
+      "path": "data/provenance/english-original/client-requirements.lock.txt",
+      "original_path": "data/runs/2026-12-24/fleurs-en-us/client-requirements.lock.txt",
+      "sha256": "087e2125cb97f279da518f8b69c8d7644270afd8b30472bf417212f892db5050"
+    }
+  ]
+}

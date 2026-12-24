@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "artifact_type": "openthai-paired-comparison-index",
+  "model": "iapp/OpenThai2.1-ASR-Offline-20261212",
+  "pair_count": 4,
+  "comparisons": [
+    {
+      "file": "fleurs-th-openthai-vs-typhoon-cer.json",
+      "metric": "cer",
+      "dataset": "google/fleurs",
+      "dataset_config": "th_th",
+      "language": "th",
+      "candidate": "iapp/OpenThai2.1-ASR-Offline-20261212",
+      "baseline": "typhoon-ai/typhoon-whisper-large-v3",
+      "paired_samples": 1021,
+      "candidate_normalized_cer": 0.07965446437165132,
+      "baseline_normalized_cer": 0.09200648079822901,
+      "normalized_cer_absolute_reduction": 0.012352016426577697,
+      "normalized_cer_relative_reduction": 0.13425159096852943,
+      "normalized_cer_reduction_bootstrap_95_ci": [
+        0.008579074408338053,
+        0.016239185990625127
+      ]
+    },
+    {
+      "file": "fleurs-th-openthai-vs-typhoon-wer.json",
+      "metric": "wer",
+      "dataset": "google/fleurs",
+      "dataset_config": "th_th",
+      "language": "th",
+      "candidate": "iapp/OpenThai2.1-ASR-Offline-20261212",
+      "baseline": "typhoon-ai/typhoon-whisper-large-v3",
+      "paired_samples": 1021,
+      "candidate_wer": 0.16053185096153846,
+      "baseline_wer": 0.16620342548076922,
+      "wer_absolute_reduction": 0.005671574519230754,
+      "wer_relative_reduction": 0.03412429378531065,
+      "wer_reduction_bootstrap_95_ci": [
+        -0.0008285909430160491,
+        0.012261692863092722
+      ]
+    },
+    {
+      "file": "tvspeech-openthai-vs-typhoon-cer.json",
+      "metric": "cer",
+      "dataset": "typhoon-ai/TVSpeech",
+      "dataset_config": null,
+      "language": "th",
+      "candidate": "iapp/OpenThai2.1-ASR-Offline-20261212",
+      "baseline": "typhoon-ai/typhoon-whisper-large-v3",
+      "paired_samples": 570,
+      "candidate_normalized_cer": 0.07199848148657229,
+      "baseline_normalized_cer": 0.05796532291318947,
+      "normalized_cer_absolute_reduction": -0.014033158573382817,
+      "normalized_cer_relative_reduction": -0.24209575429087626,
+      "normalized_cer_reduction_bootstrap_95_ci": [
+        -0.019016786722421224,
+        -0.008584772273611145
+      ]
+    },
+    {
+      "file": "tvspeech-openthai-vs-typhoon-wer.json",
+      "metric": "wer",
+      "dataset": "typhoon-ai/TVSpeech",
+      "dataset_config": null,
+      "language": "th",
+      "candidate": "iapp/OpenThai2.1-ASR-Offline-20261212",
+      "baseline": "typhoon-ai/typhoon-whisper-large-v3",
+      "paired_samples": 570,
+      "candidate_wer": 0.12977600306320597,
+      "baseline_wer": 0.10907201269042474,
+      "wer_absolute_reduction": -0.020703990372781228,
+      "wer_relative_reduction": -0.1898194583751254,
+      "wer_reduction_bootstrap_95_ci": [
+        -0.029020051633849117,
+        -0.011530219271455219
+      ]
+    },
+    {
+      "file": "lotusdis-1000-openthai-vs-typhoon-cer.json",
+      "metric": "cer",
+      "dataset": "nectec/LOTUSDIS",
+      "dataset_config": null,
+      "language": "th",
+      "candidate": "iapp/OpenThai2.1-ASR-Offline-20261212",
+      "baseline": "typhoon-ai/typhoon-whisper-large-v3",
+      "paired_samples": 1000,
+      "candidate_normalized_cer": 0.32182397451214656,
+      "baseline_normalized_cer": 0.4922341696535245,
+      "normalized_cer_absolute_reduction": 0.17041019514137795,
+      "normalized_cer_relative_reduction": 0.34619741100323626,
+      "normalized_cer_reduction_bootstrap_95_ci": [
+        0.06927703720824888,
+        0.2721580624555428
+      ]
+    },
+    {
+      "file": "lotusdis-1000-openthai-vs-typhoon-wer.json",
+      "metric": "wer",
+      "dataset": "nectec/LOTUSDIS",
+      "dataset_config": null,
+      "language": "th",
+      "candidate": "iapp/OpenThai2.1-ASR-Offline-20261212",
+      "baseline": "typhoon-ai/typhoon-whisper-large-v3",
+      "paired_samples": 1000,
+      "candidate_wer": 0.4166666666666667,
+      "baseline_wer": 0.5973491773308958,
+      "wer_absolute_reduction": 0.18068251066422908,
+      "wer_relative_reduction": 0.3024738587095128,
+      "wer_reduction_bootstrap_95_ci": [
+        0.05997780534942529,
+        0.29799888084143744
+      ]
+    },
+    {
+      "file": "fleurs-en-openthai-vs-typhoon-cer.json",
+      "metric": "cer",
+      "dataset": "google/fleurs",
+      "dataset_config": "en_us",
+      "language": "en",
+      "candidate": "iapp/OpenThai2.1-ASR-Offline-20261212",
+      "baseline": "typhoon-ai/typhoon-whisper-large-v3",
+      "paired_samples": 100,
+      "candidate_normalized_cer": 0.05734701355807988,
+      "baseline_normalized_cer": 1.1153352876511542,
+      "normalized_cer_absolute_reduction": 1.0579882740930744,
+      "normalized_cer_relative_reduction": 0.9485831622176591,
+      "normalized_cer_reduction_bootstrap_95_ci": [
+        0.8989870415062198,
+        1.2307778002650753
+      ]
+    },
+    {
+      "file": "fleurs-en-openthai-vs-typhoon-wer.json",
+      "metric": "wer",
+      "dataset": "google/fleurs",
+      "dataset_config": "en_us",
+      "language": "en",
+      "candidate": "iapp/OpenThai2.1-ASR-Offline-20261212",
+      "baseline": "typhoon-ai/typhoon-whisper-large-v3",
+      "paired_samples": 100,
+      "candidate_wer": 0.10067415730337079,
+      "baseline_wer": 0.9456179775280898,
+      "wer_absolute_reduction": 0.844943820224719,
+      "wer_relative_reduction": 0.8935361216730038,
+      "wer_reduction_bootstrap_95_ci": [
+        0.7475541938287701,
+        0.9583970642654495
+      ]
+    }
+  ],
+  "note": "OpenThai is the candidate and Typhoon is the baseline. Positive baseline-minus-candidate reductions favor OpenThai. Four exact selections, each compared using CER and WER.",
+  "historical_revision_note": "Unknown historical Thai dataset revisions are reconciled only in temporary comparison copies after exact selection/reference and duration checks; audio-byte identity is not claimed."
+}
